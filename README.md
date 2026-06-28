@@ -10,16 +10,17 @@ Compatible with **Claude Code**, **Codex CLI**, **Cursor**, **GitHub Copilot**, 
 
 ## What this skill does
 
-Without this skill, AI tools generate Spring Boot code that compiles but violates the layered architecture patterns senior engineers enforce — mixing DTOs with entities, putting business logic in controllers, hardcoding constants, and scattering AI-related code with no clear home.
+Without this skill, AI tools generate Spring Boot code that compiles but violates the architectural patterns senior engineers enforce — wrong package placement, manual mapping instead of MapStruct, business logic in controllers, and AI-related code scattered with no clear home.
 
 This skill enforces:
 
-- Full package structure for a Spring Boot microservice
-- Service layer conventions — interface in `service.abstraction`, implementation (suffix `Handler`) in `service.concrete`, strategy pattern under `service.strategy`
-- **Spring AI placement** — `advisor`, `client`, `prompt`, `tool` under `ai.*`
+- **Domain/feature-first packaging** — each domain is fully self-contained; no cross-domain imports
+- Service layer conventions — interface in `service/abstraction`, implementation (suffix `Handler`) in `service/concrete`, strategy pattern under `service/strategy`
+- **Spring AI placement** — `advisor`, `client`, `prompt`, `tool` scoped inside each domain's `ai/` package
 - **Claude Code file placement** — `CLAUDE.md`, `.claude/agents/`, `skills/` at project root, never inside `src/`
 - **MapStruct-only mapping** — no manual mapping in services, ever
 - Strict DTO/entity separation enforced by rule, not convention
+- `shared/` only for genuinely cross-cutting code with no domain owner
 
 ---
 
@@ -28,7 +29,7 @@ This skill enforces:
 ### Claude Code
 
 ```bash
-claude skills install israfil-iskandarov/java-spring-boot-structure
+claude skills install israf1l/java-spring-boot-structure
 ```
 
 Or manually — add to your `CLAUDE.md`:
@@ -69,40 +70,43 @@ Reference `SKILL.md` directly in your instructions file or system prompt.
 
 ```
 <root-package>
-├── ai/
-│   ├── advisor/        # Spring AI Advisor implementations
-│   ├── client/         # ChatClient / EmbeddingClient beans
-│   ├── prompt/         # PromptTemplate definitions
-│   └── tool/           # @Tool-annotated methods
-├── client/             # Feign / WebClient outbound integrations
-├── config/
-├── controller/         # REST endpoints — no business logic
-├── dao/
-│   ├── entity/         # JPA entities only — no DTOs
-│   ├── projection/     # Lightweight projection DTOs
-│   └── repository/     # Spring Data repositories
-├── exception/
-├── mapper/
-│   ├── factory/
-│   └── mapstruct/      # MapStruct interfaces — only mapping mechanism
-├── model/
-│   ├── client/         # External client DTOs grouped by domain
-│   ├── constants/      # All constants — never hardcoded inline
-│   ├── criteria/
-│   ├── enums/
-│   ├── request/        # Inbound API request DTOs
-│   └── response/       # Outbound API response DTOs
-├── queue/
-│   ├── kafka/
-│   └── rabbitmq/
-├── scheduler/
-├── service/
-│   ├── abstraction/    # Interfaces only
-│   ├── concrete/       # Implementations (*Handler)
-│   └── strategy/       # abstraction / concrete / factory
-├── aspect/
-├── annotation/
-└── util/
+├── Application.java
+├── shared/                     # Cross-cutting, no domain ownership
+│   ├── annotation/
+│   ├── aspect/
+│   ├── config/
+│   ├── exception/
+│   └── util/
+└── <domain>/                   # e.g. order/, payment/, loyalty/
+    ├── api/                    # Controllers + request/response DTOs
+    │   └── dto/
+    ├── service/
+    │   ├── abstraction/        # Interfaces only
+    │   ├── concrete/           # Implementations (*Handler)
+    │   └── strategy/           # abstraction / concrete / factory
+    ├── persistence/            # Entities, projections, repositories
+    │   ├── entity/
+    │   ├── projection/
+    │   └── repository/
+    ├── client/                 # Outbound integrations
+    │   ├── decoder/
+    │   └── interceptor/
+    ├── mapper/
+    │   ├── factory/
+    │   └── mapstruct/
+    ├── model/
+    │   ├── constants/
+    │   ├── criteria/
+    │   └── enums/
+    ├── queue/
+    │   ├── kafka/
+    │   └── rabbitmq/
+    ├── scheduler/
+    └── ai/                     # Spring AI — scoped to this domain
+        ├── advisor/
+        ├── client/
+        ├── prompt/
+        └── tool/
 ```
 
 AI files at project root (outside `src/`):
