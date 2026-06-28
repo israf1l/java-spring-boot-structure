@@ -56,7 +56,7 @@ Add to `.cursor/rules/java-structure.mdc`:
 
 ```
 Use the conventions defined in:
-https://raw.githubusercontent.com/israfil-iskandarov/java-spring-boot-structure/main/SKILL.md
+https://raw.githubusercontent.com/israf1l/java-spring-boot-structure/main/SKILL.md
 ```
 
 ### Copilot / Windsurf / Aider
