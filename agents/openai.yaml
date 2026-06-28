@@ -1,0 +1,4 @@
+interface:
+  display_name: "Java Spring Boot Structure"
+  short_description: "Package layout and architecture rules for Spring Boot microservices"
+  default_prompt: "Apply the Java Spring Boot structure skill: place this file in the correct package, follow naming conventions, and enforce layered architecture rules."
