@@ -35,7 +35,7 @@ Or manually — add to your `CLAUDE.md`:
 
 ```markdown
 ## Skills
-- java-spring-boot-structure: https://raw.githubusercontent.com/israfil-iskandarov/java-spring-boot-structure/main/SKILL.md
+- java-spring-boot-structure: https://raw.githubusercontent.com/israf1l/java-spring-boot-structure/main/SKILL.md
 ```
 
 ### Codex CLI
